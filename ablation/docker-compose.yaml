@@ -1,0 +1,90 @@
+services: 
+  gen_tests:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: ./ablation/Dockerfile
+    env_file:
+      - ../.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/ablation
+      - ../translations:/code
+      - ../translations/cobol:/cobol
+      - ./golden_tests:/golden_tests
+      - ./logs:/logs
+      - ./codenet_tests/ct.csv:/codenet_tests/ct.csv
+    command: ["python3", "gen_golden_tests.py"]
+
+  run_tests:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: ./ablation/Dockerfile
+    env_file:
+      - ../.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/ablation
+      - ../translations:/code
+      - ../translations/cobol:/cobol
+      - ./golden_tests:/golden_tests
+      - ./logs:/logs
+      - ./codenet_tests/ct.csv:/codenet_tests/ct.csv
+    command: ["python3", "run_golden_tests.py"]
+
+  run_tests_386:
+    platform: linux/386
+    build:
+      context: ..
+      dockerfile: ./ablation/Dockerfile
+    env_file:
+      - ../.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/ablation
+      - ../translations:/code
+      - ../translations/cobol:/cobol
+      - ./golden_tests:/golden_tests
+      - ./logs:/logs
+      - ./codenet_tests/ct.csv:/codenet_tests/ct.csv
+    command: ["python3", "run_golden_tests.py"]
+
+  run_llm_eval:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: ./ablation/Dockerfile
+    env_file:
+      - ../.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/ablation
+      - ../translations:/code
+      - ../translations/cobol:/cobol
+      - ./golden_tests:/golden_tests
+      - ./logs:/logs
+      - ./codenet_tests/ct.csv:/codenet_tests/ct.csv
+    command: ["python3", "run_llm_eval.py"]
+
+  gnucob_codebleu:
+    platform: linux/amd64
+    build:
+      context: ..
+      dockerfile: ./ablation/Dockerfile
+    env_file:
+      - ../.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./:/ablation
+      - ../translations:/code
+      - ../translations/cobol:/cobol
+      - ./golden_tests:/golden_tests
+      - ./logs:/logs
+      - ./codenet_tests/ct.csv:/codenet_tests/ct.csv
+    command: ["python3", "gnucob_codebleu.py"]

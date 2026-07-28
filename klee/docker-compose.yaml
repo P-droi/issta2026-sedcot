@@ -1,0 +1,13 @@
+services:
+  klee-runner:
+    platform: linux/amd64
+    build: .
+    container_name: klee_runner
+    ulimits:
+      stack: -1
+    volumes:
+      - ../translations/transp_c:/transp_c
+      - ./tests:/tests
+      - ./logs:/logs
+      - ../translations/target_c:/target_c
+    tty: true

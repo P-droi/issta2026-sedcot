@@ -1,0 +1,28 @@
+ISSTA2026-SEDCoT
+Copyright 2026 the SEDCoT authors
+
+The original SEDCoT software and documentation are licensed under the MIT
+License in LICENSE.
+
+This repository also redistributes a selected subset of source programs and
+sample test data from IBM Project CodeNet:
+
+    https://github.com/IBM/Project_CodeNet
+
+The Project CodeNet dataset is distributed under the Community Data License
+Agreement - Permissive - Version 2.0 (CDLA-Permissive-2.0). The complete
+agreement is included in LICENSES/CDLA-Permissive-2.0.txt. The MIT License in
+this repository does not replace or alter the terms applying to this
+third-party data.
+
+The CodeNet-derived material is located in:
+
+    translations/cobol/
+    translations/target_c/
+    translations/llm_tests/ct.csv
+    ablation/codenet_tests/ct.csv
+
+The two ct.csv files are identical copies retained at the paths expected by
+the translation/repair and ablation Docker Compose services, respectively.
+Original attribution notices present in upstream source files have been
+retained.

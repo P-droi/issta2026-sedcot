@@ -1,0 +1,245 @@
+services:
+  transpilator:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..         
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+    working_dir: /translate        
+    command: ["python3", "transpile.py"]
+
+  translator:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..         
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+    working_dir: /translate        
+    command: ["python3", "llm_trans.py"]
+
+  rulebased_eval:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+    working_dir: /translate
+    command: ["python3", "rulebased_eval.py"]
+
+  repair:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..         
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+      - ./../../ablation/golden_tests:/golden_tests
+    working_dir: /translate        
+    entrypoint: ["python3", "/translate/repair.py"]
+
+  base-trans-eval:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+    working_dir: /translate
+    entrypoint: ["python3", "/translate/base_trans_eval.py"]
+
+  llm-testgen:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..         
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+      - ./../../ablation/golden_tests:/golden_tests
+    working_dir: /translate        
+    entrypoint: ["python3", "/translate/gen_llm_test_cases.py"]
+
+  measure-coverage:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..         
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+      - ./../../ablation/golden_tests:/golden_tests
+    working_dir: /translate        
+    entrypoint: ["python3", "/translate/measure_coverage.py"]
+
+  measure-golden-coverage:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+      - ./../../ablation/golden_tests:/golden_tests
+    working_dir: /translate
+    entrypoint: ["python3", "/translate/measure_golden_coverage.py"]
+
+  llm-refac:
+    platform: linux/amd64
+    env_file: ../../.env
+    build:
+      context: ..
+      dockerfile: ./translate/Dockerfile
+    deploy:
+      resources:
+        limits:
+          memory: 2048m
+    memswap_limit: 4096m
+    oom_score_adj: 500
+    image: cobol-translator:latest
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: "no"
+    volumes:
+      - ./logs/translator-logs:/logs
+      - ./..:/code
+      - ./../../klee/tests:/tests
+      - ./../repaired:/repaired
+    working_dir: /translate
+    entrypoint: ["python3", "/translate/llm_refac.py"]
+
+  nist-test:
+    platform: linux/amd64
+    image: cobol-translator:latest
+    depends_on:
+      - translator
+    stdin_open: true  
+    tty: true
+    volumes:
+      - ./logs/nist-logs:/nist-logs
+    entrypoint: >
+      bash -lc "
+        set -euo pipefail
+        echo '=== Start GnuCOBOL NIST suite ===' > /nist-logs/log.txt
+        cd /usr/src/gnucobol/gnucobol-3.2
+        make -j$(nproc) check 2>&1 | tee -a /nist-logs/log.txt
+        make -j$(nproc) test  2>&1 | tee -a /nist-logs/log.txt
+
+        echo; echo '=== Start cobj (COBOL→Java) tests ===' >> /nist-logs/log.txt
+        #cd /usr/src/gnucobol/cobj-src
+        # Use 'make check' if the cobj repository provides it; otherwise use the appropriate test command, such as 'mvn test'.
+        #make check 2>&1 | tee -a /nist-logs/log.txt
+
+        #echo; echo '=== Fertig. Logs in /nist-logs/log.txt ===' >> /nist-logs/log.txt
+      " 
